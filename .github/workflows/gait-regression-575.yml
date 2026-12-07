@@ -1,0 +1,24 @@
+name: Gait regression tests
+on:
+  push:
+    branches: ['ci/gait-regression-575']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run Gait tests with Zeek 9.0.2
+        run: |
+          docker run --rm --entrypoint /bin/bash \
+            -v "$PWD:/work" -w /work/testing zeek/zeek:9.0.2 -ec '
+              zeek --version
+              if ! command -v btest >/dev/null; then
+                python3 -m pip install --target /tmp/btest-tools btest
+                export PATH="/tmp/btest-tools/bin:$PATH"
+                export PYTHONPATH="/tmp/btest-tools"
+              fi
+              btest -d
+            '
